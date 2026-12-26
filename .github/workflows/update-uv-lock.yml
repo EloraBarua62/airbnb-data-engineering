@@ -1,0 +1,29 @@
+name: Update uv.lock
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pull-requests: write
+
+jobs:
+  update-lockfile:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up uv
+        uses: astral-sh/setup-uv@v5
+
+      - name: Upgrade filelock and certifi in uv.lock
+        run: uv lock --upgrade-package filelock --upgrade-package certifi
+
+      - name: Create Pull Request
+        uses: peter-evans/create-pull-request@v7
+        with:
+          commit-message: "chore: upgrade filelock and certifi in uv.lock"
+          title: "Fix Dependabot security alerts (filelock & certifi)"
+          body: "Automated update of `uv.lock` to resolve `filelock` and `certifi` Dependabot alerts."
+          branch: chore/update-uv-lock
